@@ -1,0 +1,31 @@
+[package]
+name = "mx-core"
+description = "Archive engine for MacExtract: fast, multithreaded 7z/zip/tar compression and extraction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sevenz-rust2 = { version = "0.27", default-features = false, features = ["aes256", "bzip2", "compress", "ppmd", "deflate", "zstd", "lz4", "util"] }
+lzma-rust2 = { version = "0.26", default-features = false, features = ["std", "encoder", "optimization", "xz"] }
+zip = { version = "9.9", default-features = false, features = ["aes-crypto", "bzip2", "deflate64", "deflate-flate2-zlib-rs", "lzma", "ppmd", "zstd", "xz"] }
+zstd = { version = "0.14", features = ["zstdmt"] }
+bzip2 = "0.6"
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+tar = { version = "0.4", default-features = false }
+rayon = "1.12"
+crossbeam-channel = "0.5"
+crc32fast = "1.5"
+unrar_sys = "0.5"
+walkdir = "2.5"
+libc = "0.2"
+thiserror = "2"
+aes = "0.9"
+hmac = "0.13"
+sha1 = "0.11"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+getrandom = "0.4"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile = "3"

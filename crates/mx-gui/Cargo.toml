@@ -1,0 +1,20 @@
+[package]
+name = "mx-gui"
+description = "MacExtract: native archiver app for macOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "MacExtract"
+path = "src/main.rs"
+
+[dependencies]
+mx-core = { path = "../mx-core" }
+eframe = "0.38"
+egui_extras = "0.38"
+winit = "0.30"
+rfd = "0.18"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSURL", "NSString"] }
+libc = "0.2"
