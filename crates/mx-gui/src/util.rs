@@ -1,6 +1,5 @@
-use std::{path::Path, sync::Arc, time::Duration};
+use std::{path::Path, time::Duration};
 
-use eframe::egui;
 use mx_core::{Format, Timestamp};
 
 pub fn human(bytes: u64) -> String {
@@ -17,28 +16,50 @@ pub fn human(bytes: u64) -> String {
     format!("{v:.1} {}", UNITS[u])
 }
 
-pub fn duration(d: Duration) -> String {
-    let s = d.as_secs();
-    if s >= 3600 {
-        format!("{}:{:02}:{:02}", s / 3600, (s / 60) % 60, s % 60)
+/// Finder-style date: "Today at 18:11", "Yesterday at 09:02", "7 Dec 2026 at 18:11".
+pub fn finder_date(t: Option<Timestamp>) -> String {
+    let Some(t) = t else { return "--".into() };
+    let local = |secs: i64| {
+        let secs = secs as libc::time_t;
+        let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+        unsafe { libc::localtime_r(&secs, &mut tm) };
+        tm
+    };
+    let tm = local(t.secs);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+    let today = local(now);
+    let yesterday = local(now - 86_400);
+    let same = |a: &libc::tm, b: &libc::tm| a.tm_year == b.tm_year && a.tm_yday == b.tm_yday;
+    let time = format!("{:02}:{:02}", tm.tm_hour, tm.tm_min);
+    if same(&tm, &today) {
+        format!("Today at {time}")
+    } else if same(&tm, &yesterday) {
+        format!("Yesterday at {time}")
     } else {
-        format!("{}:{:02}", s / 60, s % 60)
+        const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        format!("{} {} {} at {time}", tm.tm_mday, MONTHS[tm.tm_mon.clamp(0, 11) as usize], tm.tm_year + 1900)
     }
 }
 
-pub fn date(t: Option<Timestamp>) -> String {
-    let Some(t) = t else { return String::new() };
-    let secs = t.secs as libc::time_t;
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    unsafe { libc::localtime_r(&secs, &mut tm) };
-    format!(
-        "{:04}-{:02}-{:02} {:02}:{:02}",
-        tm.tm_year + 1900,
-        tm.tm_mon + 1,
-        tm.tm_mday,
-        tm.tm_hour,
-        tm.tm_min
-    )
+/// A path with the home folder shown as "~".
+pub fn tilde(p: &Path) -> String {
+    let s = p.display().to_string();
+    match std::env::var("HOME") {
+        Ok(home) if !home.is_empty() && s.starts_with(&home) => format!("~{}", &s[home.len()..]),
+        _ => s,
+    }
+}
+
+/// "About 5 seconds remaining", "About 2 minutes remaining".
+pub fn remaining(d: Duration) -> String {
+    let s = d.as_secs();
+    match s {
+        0..=4 => "Less than 5 seconds remaining".into(),
+        5..=59 => format!("About {} seconds remaining", (s + 4) / 5 * 5),
+        60..=119 => "About a minute remaining".into(),
+        120..=3599 => format!("About {} minutes remaining", (s + 30) / 60),
+        _ => format!("About {} hours remaining", (s + 1800) / 3600),
+    }
 }
 
 /// Extensions of formats read through libarchive (detected by content otherwise).
@@ -80,26 +101,32 @@ pub fn default_output(inputs: &[std::path::PathBuf], format: Format) -> std::pat
     out
 }
 
-/// egui's built-in fonts have no CJK, Thai, Arabic... glyphs; fall back to system fonts.
-pub fn install_fonts(ctx: &egui::Context) {
-    let candidates = [
-        "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-        "/System/Library/Fonts/Hiragino Sans GB.ttc",
-        "/System/Library/Fonts/AppleSDGothicNeo.ttc",
-    ];
-    let mut fonts = egui::FontDefinitions::default();
-    let mut added = false;
-    for (i, path) in candidates.iter().enumerate() {
-        if let Ok(bytes) = std::fs::read(path) {
-            let name = format!("system-fallback-{i}");
-            fonts.font_data.insert(name.clone(), Arc::new(egui::FontData::from_owned(bytes)));
-            for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-                fonts.families.entry(family).or_default().push(name.clone());
-            }
-            added = true;
-        }
+/// Names of the first (or any) part of a multi-volume archive:
+/// `x.part1.rar`, `x.7z.001`, `x.zip.001`, `x.r00`, `x.z01`.
+pub fn is_multivolume(path: &Path) -> bool {
+    let name = path.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let Some((stem, ext)) = name.rsplit_once('.') else { return false };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    if ext == "rar" {
+        return stem.rsplit_once('.').is_some_and(|(_, p)| p.strip_prefix("part").is_some_and(digits));
     }
-    if added {
-        ctx.set_fonts(fonts);
+    if digits(ext) && ext.len() == 3 {
+        return true; // x.7z.001, x.zip.001, x.001
+    }
+    ext.len() == 3 && (ext.starts_with('r') || ext.starts_with('z')) && digits(&ext[1..]) // x.r00, x.z01
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn multivolume_names() {
+        for yes in ["a.part1.rar", "a.PART02.rar", "a.7z.001", "a.zip.001", "a.r00", "a.z01"] {
+            assert!(is_multivolume(Path::new(yes)), "{yes}");
+        }
+        for no in ["a.rar", "a.zip", "a.7z", "part1.rar", "a.tar.zst", "a.zst"] {
+            assert!(!is_multivolume(Path::new(no)), "{no}");
+        }
     }
 }

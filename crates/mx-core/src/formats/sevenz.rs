@@ -106,6 +106,14 @@ impl SevenZReader {
             })
             .collect();
 
+        // Files per block: in a solid block the packed size covers all of its files,
+        // so a per-file packed size is only meaningful for single-file blocks.
+        let mut files_in_block = vec![0usize; archive.blocks.len()];
+        for b in archive.stream_map.file_block_index.iter().flatten() {
+            if let Some(n) = files_in_block.get_mut(*b) {
+                *n += 1;
+            }
+        }
         let mut entries = Vec::with_capacity(archive.files.len());
         let mut has_encrypted = false;
         for (i, f) in archive.files.iter().enumerate() {
@@ -126,7 +134,8 @@ impl SevenZReader {
                 path: normalize_name(&f.name, true),
                 kind,
                 size: f.size,
-                packed: (f.compressed_size > 0).then_some(f.compressed_size),
+                packed: (f.compressed_size > 0 && block.is_some_and(|b| files_in_block.get(b) == Some(&1)))
+                    .then_some(f.compressed_size),
                 mtime: if f.has_last_modified_date {
                     Timestamp::from_nt(u64::from(f.last_modified_date))
                 } else {

@@ -29,3 +29,8 @@ pub use ops::{ExtractReport, extract_archive, smart_destination, test_archive};
 pub use progress::{Phase, Progress, Snapshot};
 pub use sink::{ExtractOptions, OverwriteAnswer, OverwriteMode, OverwritePrompt, Selection};
 pub use tree::Tree;
+
+// The vendored libarchive (C) needs these static libraries; keep them linked.
+extern crate liblzma_sys as _;
+extern crate lz4_sys as _;
+extern crate zstd_sys as _;

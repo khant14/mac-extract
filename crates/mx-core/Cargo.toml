@@ -4,6 +4,8 @@ description = "Archive engine for MacExtract: fast, multithreaded 7z/zip/tar com
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+build = "build.rs"
+links = "mx_archive"
 
 [dependencies]
 sevenz-rust2 = { version = "0.27", default-features = false, features = ["aes256", "bzip2", "compress", "ppmd", "deflate", "zstd", "lz4", "util"] }
@@ -26,6 +28,13 @@ sha1 = "0.11"
 pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
 getrandom = "0.4"
 unicode-normalization = "0.1"
+# Static C libraries for the vendored libarchive (see build.rs).
+liblzma-sys = { version = "0.4.10", features = ["static"] }
+zstd-sys = "2.2"
+lz4-sys = "1.11"
+
+[build-dependencies]
+cc = { version = "1.2", features = ["parallel"] }
 
 [dev-dependencies]
 tempfile = "3"

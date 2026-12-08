@@ -11,10 +11,11 @@ path = "src/main.rs"
 
 [dependencies]
 mx-core = { path = "../mx-core" }
-eframe = "0.38"
+eframe = { version = "0.38", features = ["persistence"] }
 egui_extras = "0.38"
 winit = "0.30"
 rfd = "0.18"
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", features = ["NSArray", "NSURL", "NSString"] }
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSURL", "NSString", "NSData", "NSError", "NSObject", "NSGeometry", "NSBundle"] }
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder", "NSWorkspace", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphicsContext", "NSGraphics", "NSColor", "NSColorSpace", "NSFontDescriptor"] }
 libc = "0.2"

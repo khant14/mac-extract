@@ -33,6 +33,13 @@ impl GuiPrompt {
         self.state.lock().ok()?.question.clone()
     }
 
+    /// Show the question without an extraction waiting on it (screenshots).
+    pub fn show_for_test(&self, existing: PathBuf, member: String) {
+        if let Ok(mut s) = self.state.lock() {
+            s.question = Some((existing, member));
+        }
+    }
+
     pub fn answer(&self, a: OverwriteAnswer) {
         if let Ok(mut s) = self.state.lock() {
             s.question = None;

@@ -1,9 +1,13 @@
 //! MacExtract.app — native archive browser and compressor for macOS.
 
 mod app;
+mod icons;
 mod macos;
 mod prompt;
+mod shot;
+mod style;
 mod util;
+mod widgets;
 
 use std::path::PathBuf;
 
@@ -28,7 +32,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .with_app_id("io.github.khant14.MacExtract")
             .with_inner_size([980.0, 640.0])
             .with_min_inner_size([640.0, 380.0])
-            .with_drag_and_drop(true),
+            .with_drag_and_drop(true)
+            // Unified title bar: our toolbar draws under a transparent native title bar.
+            .with_fullsize_content_view(true)
+            .with_titlebar_shown(false),
         ..Default::default()
     };
     let mut app = eframe::create_native(

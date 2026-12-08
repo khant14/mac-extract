@@ -1,3 +1,6 @@
 /target
 /dist
 .DS_Store
+# Signing settings for MAS builds (scripts/bundle.sh)
+/packaging/mas.env
+*.provisionprofile

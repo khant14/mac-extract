@@ -27,8 +27,13 @@ Requires Rust (edition 2024) and Xcode command line tools.
 ```sh
 scripts/bundle.sh               # → dist/MacExtract.app (includes mx in Contents/MacOS)
 UNIVERSAL=1 scripts/bundle.sh   # arm64 + x86_64
+SANDBOX=1 scripts/bundle.sh     # local build with the App Store sandbox, for testing
+MAS=1 scripts/bundle.sh         # Mac App Store package (see packaging/APP_STORE.md)
 cargo build --release -p mx-cli # just the CLI → target/release/mx
 ```
+
+libarchive (used for ISO, CAB, XAR/pkg, cpio, deb, rpm, LZH and .Z/.lz4) is compiled in
+from `crates/mx-core/vendor/libarchive`, so the app uses no private system libraries.
 
 ## The app
 

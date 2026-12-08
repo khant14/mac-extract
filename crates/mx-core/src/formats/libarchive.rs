@@ -1,5 +1,5 @@
-//! Read-only support for everything else through the system libarchive
-//! (/usr/lib/libarchive.2.dylib): ISO 9660, CAB, XAR/PKG, CPIO, AR/DEB, LHA/LZH,
+//! Read-only support for everything else through libarchive (our vendored static
+//! build, see build.rs): ISO 9660, CAB, XAR/PKG, CPIO, AR/DEB, LHA/LZH,
 //! RPM, WARC, plus .Z / .lz4 / .lzma / .lz compressed files.
 
 use std::{
@@ -31,7 +31,7 @@ const AE_IFREG: u32 = 0o100000;
 const AE_IFDIR: u32 = 0o040000;
 const AE_IFLNK: u32 = 0o120000;
 
-#[link(name = "archive")]
+// Linked from the static mx_archive library built by build.rs.
 unsafe extern "C" {
     fn archive_read_new() -> *mut la;
     fn archive_read_support_filter_all(a: *mut la) -> c_int;
