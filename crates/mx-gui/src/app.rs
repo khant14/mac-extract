@@ -1,4 +1,4 @@
-//! The MacExtract window: a file browser over the open archive, plus dialogs for
+//! The Zipwell window: a file browser over the open archive, plus dialogs for
 //! extracting, compressing, passwords, overwrite questions and progress.
 
 use std::{
@@ -278,7 +278,7 @@ impl App {
         macos::restore_folder_access();
         macos::install_menu_bar();
         Shot::apply_theme(&cc.egui_ctx);
-        let temp_root = std::env::temp_dir().join(format!("MacExtract-{}", std::process::id()));
+        let temp_root = std::env::temp_dir().join(format!("Zipwell-{}", std::process::id()));
         clean_old_temp_dirs();
         App {
             archive: None,
@@ -541,7 +541,7 @@ impl App {
         self.cwd = ROOT;
         self.selected.clear();
         self.show_info = false;
-        ctx.send_viewport_cmd(egui::ViewportCommand::Title("MacExtract".into()));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Title("Zipwell".into()));
         self.status.clear();
         self.status_reveal = None;
     }
@@ -1074,12 +1074,12 @@ impl App {
                         });
                         row.col(|ui| {
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                let t = if node.packed > 0 { util::human(node.packed) } else { "--".into() };
+                                let t = if !node.is_dir && node.packed > 0 { util::human(node.packed) } else { "--".into() };
                                 ui.add(cell(t, fg2));
                             });
                         });
                         row.col(|ui| {
-                            let m = entry.and_then(|e| e.method.clone()).unwrap_or_default();
+                            let m = if node.is_dir { String::new() } else { entry.and_then(|e| e.method.clone()).unwrap_or_default() };
                             ui.add(cell(m, fg2));
                         });
                         let resp = row.response();
@@ -1170,7 +1170,7 @@ impl App {
                 ui.add(egui::Image::new((tex, Vec2::splat(96.0))));
             }
             ui.add_space(10.0);
-            ui.label(RichText::new("MacExtract").font(style::bold_font(20.0)).color(p.text));
+            ui.label(RichText::new("Zipwell").font(style::bold_font(20.0)).color(p.text));
             ui.add_space(4.0);
             ui.label(
                 RichText::new("Drop an archive here to open it, or drop files and folders to compress them.")
@@ -1747,7 +1747,7 @@ impl App {
                 self.password = Some(PasswordDialog {
                     purpose: PasswordFor::Open(archive.unwrap_or_else(|| PathBuf::from("Secret.7z"))),
                     text: "hunter2".into(),
-                    wrong: true,
+                    wrong: std::env::var_os("MX_GUI_WRONG").is_some(),
                     focus: true,
                 })
             }
@@ -1776,11 +1776,11 @@ impl App {
         let folder = file_name(&req.dir);
         let (title, why) = match (&req.then, req.write) {
             (AfterAccess::Open(..), _) => (
-                format!("Allow MacExtract to read “{folder}”?"),
+                format!("Allow Zipwell to read “{folder}”?"),
                 "This archive has more parts in that folder.".to_string(),
             ),
-            (_, true) => (format!("Allow MacExtract to save in “{folder}”?"), "MacExtract needs your permission to save files there.".to_string()),
-            (_, false) => (format!("Allow MacExtract to read “{folder}”?"), "MacExtract needs your permission to read files there.".to_string()),
+            (_, true) => (format!("Allow Zipwell to save in “{folder}”?"), "Zipwell needs your permission to save files there.".to_string()),
+            (_, false) => (format!("Allow Zipwell to read “{folder}”?"), "Zipwell needs your permission to read files there.".to_string()),
         };
         let choice = widgets::alert(
             ctx,
@@ -1791,7 +1791,7 @@ impl App {
                 ui.label(RichText::new(why).color(p.text));
                 ui.add_space(4.0);
                 ui.label(
-                    RichText::new("Click Allow, then click Open in the window that appears. MacExtract remembers your choice.")
+                    RichText::new("Click Allow, then click Open in the window that appears. Zipwell remembers your choice.")
                         .color(p.secondary),
                 );
             },
@@ -1806,7 +1806,7 @@ impl App {
             return;
         }
         let picked = rfd::FileDialog::new()
-            .set_title(format!("Grant MacExtract access to “{folder}”"))
+            .set_title(format!("Grant Zipwell access to “{folder}”"))
             .set_directory(&req.dir)
             .set_can_create_directories(false)
             .pick_folder();
@@ -1819,7 +1819,7 @@ impl App {
         macos::remember_folder(&picked);
         if !macos::can_access(&req.dir, req.write) {
             self.error = Some(format!(
-                "MacExtract still can’t use “{folder}”.\nChoose that folder, or a folder that contains it."
+                "Zipwell still can’t use “{folder}”.\nChoose that folder, or a folder that contains it."
             ));
             if let AfterAccess::Create(form) = req.then {
                 self.create = Some(form);
@@ -1948,11 +1948,11 @@ impl eframe::App for App {
 /// Opt-in diagnostics for scripted testing: `MX_GUI_DEBUG=1`.
 fn debug(msg: &str) {
     if std::env::var_os("MX_GUI_DEBUG").is_some() {
-        eprintln!("[MacExtract] {msg}");
+        eprintln!("[Zipwell] {msg}");
     }
 }
 
-const HELP_URL: &str = "https://github.com/khant14/mac-extract#readme";
+const HELP_URL: &str = "https://khant14.github.io/mac-extract/";
 
 fn parent_dir(p: &Path) -> PathBuf {
     match p.parent() {
@@ -2038,10 +2038,10 @@ fn natural_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 /// Remove temp folders (files opened from archives) left by earlier runs.
 fn clean_old_temp_dirs() {
     let Ok(dir) = std::fs::read_dir(std::env::temp_dir()) else { return };
-    let mine = format!("MacExtract-{}", std::process::id());
+    let mine = format!("Zipwell-{}", std::process::id());
     for e in dir.flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
-        if let Some(pid) = name.strip_prefix("MacExtract-") {
+        if let Some(pid) = name.strip_prefix("Zipwell-") {
             let alive = pid.parse::<i32>().is_ok_and(|p| unsafe { libc::kill(p, 0) } == 0);
             if name != mine && !alive {
                 let _ = std::fs::remove_dir_all(e.path());

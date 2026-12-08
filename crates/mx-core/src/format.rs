@@ -24,7 +24,7 @@ pub enum Format {
     Other,
 }
 
-/// Formats that MacExtract can create.
+/// Formats that Zipwell can create.
 pub const WRITABLE: &[Format] = &[
     Format::SevenZ,
     Format::Zip,

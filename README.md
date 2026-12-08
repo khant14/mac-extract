@@ -1,6 +1,6 @@
-# MacExtract
+# Zipwell
 
-A fast, native archiver for macOS written in Rust: a 7-Zip-style app (`MacExtract.app`) and a command line tool (`mx`).
+A fast, native archiver for macOS written in Rust: a 7-Zip-style app (`Zipwell.app`) and a command line tool (`mx`).
 
 - **Creates** 7z (LZMA2, AES-256, encrypted names, solid), ZIP (Deflate, AES-256), tar, tar.gz / .xz / .zst / .bz2, and single-file gz / xz / zst / bz2.
 - **Extracts** all of the above plus RAR 4/5 (solid, multi-volume, encrypted), ISO, CAB, XAR/pkg, cpio, deb, rpm, LZH and more.
@@ -11,7 +11,7 @@ A fast, native archiver for macOS written in Rust: a 7-Zip-style app (`MacExtrac
 
 Measured on a 658 MB tree of 55,639 files (the Rust toolchain), default levels:
 
-| Task | MacExtract | System tools |
+| Task | Zipwell | System tools |
 |---|---|---|
 | Create zip | **1.45 s** | ditto 6.6 s · zip 6.7 s · bsdtar 18.8 s |
 | Create tar.zst | **1.11 s** | tar + zstd 14.8 s |
@@ -25,7 +25,7 @@ Measured on a 658 MB tree of 55,639 files (the Rust toolchain), default levels:
 Requires Rust (edition 2024) and Xcode command line tools.
 
 ```sh
-scripts/bundle.sh               # → dist/MacExtract.app (includes mx in Contents/MacOS)
+scripts/bundle.sh               # → dist/Zipwell.app (includes mx in Contents/MacOS)
 UNIVERSAL=1 scripts/bundle.sh   # arm64 + x86_64
 SANDBOX=1 scripts/bundle.sh     # local build with the App Store sandbox, for testing
 MAS=1 scripts/bundle.sh         # Mac App Store package (see packaging/APP_STORE.md)

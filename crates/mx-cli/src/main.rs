@@ -1,4 +1,4 @@
-//! `mx` — the MacExtract command line archiver.
+//! `mx` — the Zipwell command line archiver.
 //!
 //! 7-Zip style:  mx a out.7z folder/ -mx9 -pSECRET      mx x archive.zip -o~/Desktop
 //! Long style:   mx add out.zip a b --level 9            mx extract file.rar --output dir
@@ -26,7 +26,7 @@ use mx_core::{
 #[command(
     name = "mx",
     version,
-    about = "MacExtract — fast multithreaded archiver for macOS",
+    about = "Zipwell — fast multithreaded archiver for macOS",
     after_help = "7-Zip style switches also work: -mx9  -mx=9  -tzip  -oDIR  -pPASSWORD  -p (ask)  -mmt=8  -mhe=on  -ms=off  -y"
 )]
 struct Cli {
@@ -686,7 +686,7 @@ fn cmd_test(archive: PathBuf, common: Common) -> Result<bool, Error> {
 
 fn cmd_bench(size: usize, common: Common) -> Result<(), Error> {
     let threads = if common.threads == 0 { mx_core::fsutil::default_threads() } else { common.threads };
-    println!("MacExtract benchmark — {size} MiB synthetic data, {threads} threads\n");
+    println!("Zipwell benchmark — {size} MiB synthetic data, {threads} threads\n");
     println!("{:<18} {:>6} {:>14} {:>16} {:>8}", "Codec", "Level", "Compress", "Decompress", "Ratio");
     let progress = Progress::new();
     bench::run(size, threads, &progress, |r| {
@@ -703,7 +703,7 @@ fn cmd_bench(size: usize, common: Common) -> Result<(), Error> {
 }
 
 fn cmd_info() {
-    println!("MacExtract {} — formats\n", env!("CARGO_PKG_VERSION"));
+    println!("Zipwell {} — formats\n", env!("CARGO_PKG_VERSION"));
     println!("Create + extract : 7z (LZMA2, AES-256), zip (Deflate, AES-256), tar, tar.gz, tar.xz,");
     println!("                   tar.zst, tar.bz2, gz, xz, zst, bz2");
     println!("Extract only     : rar (v1.5-v7), zip (Deflate64, BZip2, LZMA, XZ, Zstd, PPMd, ZipCrypto),");

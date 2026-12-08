@@ -68,7 +68,7 @@ pub fn decoder(path: &Path, c: Compression, threads: usize, progress: Option<Arc
         Compression::Bz2 => Box::new(bzip2::read::MultiBzDecoder::new(BufReader::with_capacity(1 << 20, counted))),
         Compression::Xz => {
             if crate::fsutil::lzma_decode_threads(threads) > 1 {
-                // Multi-block files (from xz -T, pixz, MacExtract) decode in parallel.
+                // Multi-block files (from xz -T, pixz, Zipwell) decode in parallel.
                 match lzma_rust2::XzReaderMt::new(counted, true, crate::fsutil::lzma_decode_threads(threads) as u32) {
                     Ok(r) => Box::new(r),
                     Err(_) => {

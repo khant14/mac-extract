@@ -1,4 +1,4 @@
-//! mx-core: the archive engine behind MacExtract.
+//! mx-core: the archive engine behind Zipwell.
 //!
 //! * Create: 7z (LZMA2, AES-256), zip (Deflate, AES-256), tar, tar.gz/.bz2/.xz/.zst,
 //!   and single-file gz/bz2/xz/zst, all multithreaded.

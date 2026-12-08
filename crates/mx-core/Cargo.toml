@@ -1,6 +1,6 @@
 [package]
 name = "mx-core"
-description = "Archive engine for MacExtract: fast, multithreaded 7z/zip/tar compression and extraction"
+description = "Archive engine for Zipwell: fast, multithreaded 7z/zip/tar compression and extraction"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

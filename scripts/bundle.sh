@@ -1,12 +1,12 @@
 #!/bin/bash
-# Build MacExtract.app into dist/.
+# Build Zipwell.app into dist/.
 #
 #   scripts/bundle.sh                 Local build: app + mx CLI inside, ad-hoc signed.
 #   UNIVERSAL=1 scripts/bundle.sh     Same, arm64 + x86_64.
 #   SANDBOX=1 scripts/bundle.sh       Local build with the App Store sandbox
 #                                     entitlements (ad-hoc signed) to test sandbox behaviour.
 #   MAS=1 scripts/bundle.sh           Mac App Store build: universal, sandboxed, signed with
-#                                     your distribution certificate, packaged as dist/MacExtract.pkg.
+#                                     your distribution certificate, packaged as dist/Zipwell.pkg.
 #
 # MAS=1 needs (in the environment or packaging/mas.env, which is git-ignored):
 #   TEAM_ID          10-character Apple team ID
@@ -21,12 +21,12 @@ cd "$(dirname "$0")/.."
 MAS=${MAS:-0}
 SANDBOX=${SANDBOX:-$MAS}
 UNIVERSAL=${UNIVERSAL:-$MAS}
-BUNDLE_ID=io.github.khant14.MacExtract
+BUNDLE_ID=net.khant.Zipwell
 export MACOSX_DEPLOYMENT_TARGET=11.0
 
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 BUILD_NUMBER=${BUILD_NUMBER:-$VERSION}
-APP=dist/MacExtract.app
+APP=dist/Zipwell.app
 BUILD=target/bundle
 mkdir -p "$BUILD" dist
 
@@ -38,7 +38,7 @@ if [[ $MAS == 1 ]]; then
 fi
 
 # ---- Build ------------------------------------------------------------------
-BINS=(MacExtract)
+BINS=(Zipwell)
 [[ $SANDBOX == 1 ]] || BINS+=(mx) # the CLI can't run sandboxed from Terminal; ship it separately
 pkgs=(-p mx-gui)
 [[ $SANDBOX == 1 ]] || pkgs+=(-p mx-cli)
@@ -99,10 +99,10 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>MacExtract</string>
-  <key>CFBundleDisplayName</key><string>MacExtract</string>
+  <key>CFBundleName</key><string>Zipwell</string>
+  <key>CFBundleDisplayName</key><string>Zipwell</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
-  <key>CFBundleExecutable</key><string>MacExtract</string>
+  <key>CFBundleExecutable</key><string>Zipwell</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -141,7 +141,7 @@ xattr -cr "$APP"
 
 if [[ $SANDBOX == 1 ]]; then
     ENT="$BUILD/entitlements.plist"
-    cp packaging/MacExtract.entitlements "$ENT"
+    cp packaging/Zipwell.entitlements "$ENT"
     if [[ $MAS == 1 ]]; then
         /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $TEAM_ID.$BUNDLE_ID" \
             -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$ENT"
@@ -152,7 +152,7 @@ if [[ $SANDBOX == 1 ]]; then
     fi
 else
     for b in "${BINS[@]}"; do
-        [[ $b == MacExtract ]] || codesign --force --sign "${SIGN_ID:--}" "$APP/Contents/MacOS/$b"
+        [[ $b == Zipwell ]] || codesign --force --sign "${SIGN_ID:--}" "$APP/Contents/MacOS/$b"
     done
     codesign --force --sign "${SIGN_ID:--}" "$APP"
 fi
@@ -163,7 +163,7 @@ du -sh "$APP"
 
 # ---- Package for the App Store -------------------------------------------------
 if [[ $MAS == 1 ]]; then
-    PKG=dist/MacExtract-$VERSION.pkg
+    PKG=dist/Zipwell-$VERSION.pkg
     productbuild --component "$APP" /Applications --sign "$MAS_PKG_SIGN" "$PKG"
     echo "Built $PKG"
     echo "Upload it with Transporter, or: xcrun altool --upload-package \"$PKG\" ..."

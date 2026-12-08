@@ -1,4 +1,4 @@
-// Draws the MacExtract app icon (a compressed box with an arrow) at 1024 px.
+// Draws the Zipwell app icon (a compressed box with an arrow) at 1024 px.
 // Usage: swift scripts/make_icon.swift out.png
 import AppKit
 

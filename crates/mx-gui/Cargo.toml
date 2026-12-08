@@ -1,12 +1,12 @@
 [package]
 name = "mx-gui"
-description = "MacExtract: native archiver app for macOS"
+description = "Zipwell: native archiver app for macOS"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "MacExtract"
+name = "Zipwell"
 path = "src/main.rs"
 
 [dependencies]

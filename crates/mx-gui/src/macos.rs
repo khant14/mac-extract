@@ -1,4 +1,4 @@
-//! Finder integration: documents opened with MacExtract (double click, Open With,
+//! Finder integration: documents opened with Zipwell (double click, Open With,
 //! dropping on the Dock icon) arrive as `application:openURLs:` on the app delegate.
 //! winit's delegate doesn't implement it, so the method is added at runtime.
 
@@ -111,7 +111,7 @@ pub fn sandboxed() -> bool {
 fn bookmarks_file() -> Option<PathBuf> {
     // Inside the sandbox HOME is the app's container.
     let home = std::env::var_os("HOME")?;
-    Some(PathBuf::from(home).join("Library/Application Support/MacExtract/granted-folders.bin"))
+    Some(PathBuf::from(home).join("Library/Application Support/Zipwell/granted-folders.bin"))
 }
 
 fn load_bookmarks() -> Vec<Vec<u8>> {
@@ -324,8 +324,8 @@ pub fn install_menu_bar() {
     let sep = |menu: &NSMenu| menu.addItem(&NSMenuItem::separatorItem(mtm));
 
     // App menu.
-    let m = submenu(mtm, &bar, "MacExtract");
-    std_item(&m, "About MacExtract", sel!(orderFrontStandardAboutPanel:), "", none);
+    let m = submenu(mtm, &bar, "Zipwell");
+    std_item(&m, "About Zipwell", sel!(orderFrontStandardAboutPanel:), "", none);
     sep(&m);
     custom(&m, "Run Benchmark", "", none, MenuCommand::Benchmark);
     sep(&m);
@@ -335,11 +335,11 @@ pub fn install_menu_bar() {
     m.addItem(&sv);
     app.setServicesMenu(Some(&services));
     sep(&m);
-    std_item(&m, "Hide MacExtract", sel!(hide:), "h", cmd);
+    std_item(&m, "Hide Zipwell", sel!(hide:), "h", cmd);
     std_item(&m, "Hide Others", sel!(hideOtherApplications:), "h", cmd | NSEventModifierFlags::Option);
     std_item(&m, "Show All", sel!(unhideAllApplications:), "", none);
     sep(&m);
-    std_item(&m, "Quit MacExtract", sel!(terminate:), "q", cmd);
+    std_item(&m, "Quit Zipwell", sel!(terminate:), "q", cmd);
 
     // File.
     let m = submenu(mtm, &bar, "File");
@@ -369,7 +369,7 @@ pub fn install_menu_bar() {
 
     // Help.
     let m = submenu(mtm, &bar, "Help");
-    custom(&m, "MacExtract Help", "?", cmd, MenuCommand::Help);
+    custom(&m, "Zipwell Help", "?", cmd, MenuCommand::Help);
     app.setHelpMenu(Some(&m));
 
     app.setMainMenu(Some(&bar));
