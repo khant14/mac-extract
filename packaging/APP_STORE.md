@@ -59,21 +59,12 @@ once and remember it.
 ## 5. Listing
 
 - **Category:** Utilities.
-- **Subtitle (30 chars):** Fast archive extractor
-- **Promotional text:** Open 7z, RAR, ZIP, ISO and more. Compress to 7z, ZIP or tar.zst, multithreaded for Apple silicon.
-- **Description:**
-
-  Zipwell opens and creates archives fast, using every core of your Mac.
-
-  • Browse archives like folders, and open or extract just the files you need
-  • Extract 7z, RAR (including multi-part and encrypted), ZIP, tar, gz, xz, zst, bz2, ISO, CAB, XAR/pkg, cpio, deb, rpm and LZH
-  • Create 7z, ZIP, tar.gz, tar.xz, tar.zst and tar.bz2 archives
-  • AES-256 password protection, with optional encrypted file names in 7z
-  • Keeps Mac metadata: extended attributes, resource forks and tags
-  • Leaves out .DS_Store and __MACOSX clutter
-  • Test archives for damage, and benchmark your Mac's compression speed
-
-- **Keywords (100 chars):** `7zip,rar,unrar,zip,unzip,extract,archive,compress,tar,iso,7z,decompress,unarchiver`
+- **Subtitle (30 chars):** Zip, RAR & 7z Archiver
+- **Promotional text (170):** Open ZIP, RAR, 7z, ISO and more with a double-click. Compress to ZIP or 7z with AES-256 passwords, using every core of your Mac.
+- **Description:** see "Description text" below.
+- **Keywords (100):** `unzip,unrar,extract,extractor,compress,decompress,archive,tar,iso,gz,xz,zstd,bz2,password,unpack`
+  (no words from the name or subtitle, which Apple already indexes, and no other apps' names
+  such as 7-Zip or The Unarchiver, which guideline 2.3.7 forbids)
 - **Screenshots:** `packaging/screenshots/` (four at 2880×1800).
 - **Support URL:** https://khant14.github.io/mac-extract/
 - **Privacy policy URL:** https://khant14.github.io/mac-extract/privacy.html
@@ -92,9 +83,11 @@ question on each upload.
 
 ## 7. Review notes (paste into "Notes for review")
 
-> Zipwell is an archive utility. To test: open any .zip or .7z with File → Open Archive,
-> then use Extract Here. The first time it saves into a folder, the app asks for access
-> to that folder (App Sandbox), then remembers the grant. A sample archive is attached.
+> Zipwell is an archive utility. To test: open any .zip or .7z with File → Open Archive
+> (⌘O), then click Extract in the toolbar. The first time Zipwell saves into a folder the
+> user hasn't chosen (for example next to the archive), it explains why and asks the user
+> to confirm that folder in an Open panel (App Sandbox), then remembers the grant.
+> To create an archive: File → Compress Files… (⌘N). No account or network access is needed.
 
 ## Known review risks
 
@@ -102,3 +95,28 @@ question on each upload.
   Keep a fallback name ready in case review objects.
 - **The `mx` command line tool** isn't part of the App Store build (sandboxed tools can't
   run from Terminal). Distribute it separately, e.g. Homebrew or a GitHub release.
+
+## Description text
+
+Zipwell opens and creates archives fast, in a clean, native Mac window.
+
+Double-click any archive to look inside. Browse folders, search, and extract everything, or just the files you need. When you need to send files, compress them to ZIP or 7z using every core of your Mac.
+
+OPEN ALMOST ANYTHING
+• ZIP, RAR (including multi-part and password-protected), 7z, TAR and ISO
+• gz, xz, zst, bz2, CAB, pkg, cpio, deb, rpm, LZH and more
+
+CREATE ARCHIVES
+• ZIP to share with anyone, 7z for the smallest files
+• tar.gz, tar.xz, tar.zst and tar.bz2
+• AES-256 passwords, with optional hidden file names in 7z
+• One slider to choose between faster and smaller
+
+MADE FOR THE MAC
+• Light and Dark Mode, your accent color and Finder file icons
+• Keeps extended attributes, resource forks and Finder tags
+• Leaves out .DS_Store and __MACOSX clutter automatically
+• Test an archive for damage before you rely on it
+
+PRIVATE BY DESIGN
+Everything happens on your Mac. Zipwell has no tracking and no accounts, and it never connects to the internet.
